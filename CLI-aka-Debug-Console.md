@@ -29,11 +29,11 @@ Parameter values can be passed either by their position, or by the parameter nam
 Given the following command:
 ```
 @Command
-    public void paramExample(@IntParam("mandatoryInt") int intParam,
-                             @StringParam(value = "optionalString", optional = true, defaultValue = "default") String stringParam,
-                             @BoolParam(value = "flag", optional = true, defaultValue = false) boolean flag) {
-        output.message("mandatoryInt=%d, optionalString=%s, flag=%s", intParam, stringParam, flag);
-    }
+public void paramExample(@IntParam("mandatoryInt") int intParam,
+                         @StringParam(value = "optionalString", optional = true, defaultValue = "default") String stringParam,
+                         @BoolParam(value = "flag", optional = true, defaultValue = false) boolean flag) {
+    output.message("mandatoryInt=%d, optionalString=%s, flag=%s", intParam, stringParam, flag);
+}
 ```
 The above code declares a command called 'paramExample' that receives 3 parameters - int, string and boolean:  
 1. The int param is called 'mandatoryInt' and must be provided by the command line call.  
