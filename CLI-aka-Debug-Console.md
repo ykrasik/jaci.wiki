@@ -1,71 +1,50 @@
 # CLI aka Debug Console
 The CLI tries it's best to be convenient to use at runtime. It supports:
 * Smart auto-complete for everything (paths, command names, parameter names & parameter values).
+* Unix-style CLI commands: `cd`, `ls` and `man`.
 * Command parameters can be passed either by position or by name (Similar to Scala's named parameters).
-* Unix-style CLI commands: _cd_, _ls_ and _man_.
 
+# Auto Complete
+Everything in the CLI can be auto-completed. Paths, command names, parameter names (in call-by-name situations) and parameter values.  
+This is especially useful for boolean parameters and string parameters that have a constrained set of acceptable values, because the CLI will auto-complete value prefixes according to values the parameter is constrained to!
 
+TODO: Example.
 
+# CLI Navigation
+The CLI keeps a 'current working directory' (`root` by default). Commands are looked-up from the 'current working directory', unless the command path is specified explicitly (a path starting from '/').
 
+The CLI supports basic unix navigation commands:
+* `cd` - Change the 'current working directory'.
+* `ls` - Probably the most useful command - print the contents of a directory. Takes 2 optional parameters - 
+  1. Directory to list - Defaults to the 'current working directory'.
+  2. -r : Whether to recurse into sub-directories and display their content as well. Defaults to 'false'.
+* `man` - Display information about a command - it's description, it's parameters and their description.
 
+TODO: Example.
 
+# Passing Parameters
+Parameter values can be passed either by their position, or by the parameter names.
 
-Commands can be grouped under directory hierarchies and navigated with the help of unix-style directory navigation commands. TODO: Example
+#### Example:  
+Given the following command:
+```
+@Command
+    public void paramExample(@IntParam("mandatoryInt") int intParam,
+                             @StringParam(value = "optionalString", optional = true, defaultValue = "default") String stringParam,
+                             @BoolParam(value = "flag", optional = true, defaultValue = false) boolean flag) {
+        output.message("mandatoryInt=%d, optionalString=%s, flag=%s", intParam, stringParam, flag);
+    }
+```
+The above code declares a command called 'paramExample' that receives 3 parameters - int, string and boolean:  
+1. The int param is called 'mandatoryInt' and must be provided by the command line call.  
+2. The string param is called 'optionalString' and is optional - if it isn't provided by the command line call, it will have the default value 'default'.  
+3. The boolean param is called 'flag' and is optional - optional boolean parameters have a special, shorthand syntax when being called that allows only their names can be provided, and their value will be the inverse of thei rdefault value. Easier explained with the example...  
 
-Command parameters can be mandatory or optional with default values.
+[[images/paramExample.PNG]]
 
-@Command(description = "Parameters example")
-public void paramExample(OutputPrinter commandOutput,
-                         @IntParam(value = "mandatoryInt", description = "Mandatory int param") int intParam,
-                         @StringParam(value = "optionalString", description = "Optional string param", optional = true, defaultValue = "default") String stringParam,
-                         @FlagParam("flagParam") boolean flag) {
-    commandOutput.println("mandatoryInt=%d", intParam);
-    commandOutput.println("optionalString=%s", stringParam);
-    commandOutput.println("flagParam=%s", flag);
-}
-The above code declares a command called 'paramExample' that receives 3 parameters: int, string and boolean.
-The int param is called 'mandatoryInt' and must be provided by the command line call.
-The string param is called 'optionalString' and is optional - if it isn't provided by the command line call, it will have the default value 'default'.
-The boolean param is called 'flagParam' and is a flag - a special type of optional parameter that will be 'true' if it is present on the command line call.
-For example:
+Note that we can mix calling styles: call-by-position and call-by-name.
 
-> paramExample 5 string flagParam
-mandatoryInt=5
-optionalString=string
-flagParam=true
-
-> paramExample 5
-mandatoryInt=5
-optionalString=default
-flagParam=false
-
-> paramExample
-    ->  {mandatoryInt: int}  <-
-        [optionalString: string]
-        [flagParam: flag]
-  Parse Error: Mandatory parameter was not bound: 'mandatoryInt'
-Command parameters can be passed either by position or by name (scala-style parameter passing).
-
-> paramExample 5 string flagParam
-mandatoryInt=5
-optionalString=string
-flagParam=true
-
-> paramExample flagParam optionalString=string mandatoryInt=5
-mandatoryInt=5
-optionalString=string
-flagParam=true
-
-> paramExample 5 flagParam optionalString=string
-mandatoryInt=5
-optionalString=string
-flagParam=true
-The above calls are all identical.
-The 1st one uses positional parameter call - values are bound to parameters according to their declaration order.
-The 2nd one uses named parameter call - values are bound to parameters according to a {name}={value} syntax.
-The 3rd mixes both call types.
-
-Auto-complete suggestions are supported for everything (directory names, command names, parameter names, parameter values).
+# Readiness Separator - Anything below isn't ready to be read.
 
 > p {Auto-complete}
 > paramExample {Auto-complete}
