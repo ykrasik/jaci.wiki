@@ -36,6 +36,6 @@ And here's how this looks like on a LibGdx CLI:
 [[images/helloWorld.PNG]]
 
 # Where To Next
-| Annotation API | CLI Information | Integration |
-|----------------|-----------------|-------------|
-| [Annotation API](https://github.com/ykrasik/jaci/wiki/Annotation-API) | [CLI](https://github.com/ykrasik/jaci/wiki/CLI-aka-Debug-Console) | [LibGdx Integration](https://github.com/ykrasik/jaci/wiki/LibGdx) |
+| Structure | Annotation API | CLI Information | Integration |
+|-----------|----------------|-----------------|-------------|
+| [Structure](https://github.com/ykrasik/jaci/wiki/Structure) | [Annotation API](https://github.com/ykrasik/jaci/wiki/Annotation-API) | [CLI](https://github.com/ykrasik/jaci/wiki/CLI-aka-Debug-Console) | [LibGdx Integration](https://github.com/ykrasik/jaci/wiki/LibGdx) |
