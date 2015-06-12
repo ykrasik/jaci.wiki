@@ -55,6 +55,17 @@ This registers an InputListener with the Stage that will toggle the CLI's visibi
 
 If a different combination is desired, LibGdxVisibilityToggler should be subclassed.
 
+# Customizing
+You can use a different skin then the default skin used by `LibGdxCli.Builder` by calling `LibGdxCli.Builder.setSkin(Skin)`.  
+The custom skin must provide the following:
+
+* A `LabelStyle` called 'workingDirectory' that will be used to style the 'workingDirectory' label.
+* A `Drawable` called 'workingDirectoryBackground' that will be used as the background of the 'workingDirectory' label.
+* A `TextFieldStyle` called 'commandLine' that will be used to style the command line text field.
+* A `TextButtonStyle` called 'closeCliButton' that will be used to style the close button.
+* A `Drawable` called 'bottomRowBackground' that will be used as the background of the 'bottom row' (working directory, command line, close button).
+* A `LabelStyle` called 'outputEntry' that will be used to style output buffer entry lines (each printed line).
+* A `Drawable` called 'cliBackground' that will be used as the background of the whole widget.
 
 ## Screenshot
 And here is how it looks like in a stand-alone window:
