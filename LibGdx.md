@@ -1,5 +1,5 @@
 ## LibGdx
-Currently, a LibGdx CLI implementation is provided:
+Currently, a CLI implementation is supported for LibGdx:
 ```
 public class LibGdxCliExample extends ApplicationAdapter {
     private Stage stage;
@@ -19,7 +19,7 @@ public class LibGdxCliExample extends ApplicationAdapter {
 
         // Add an InputListener that will toggle the CLI's visibility on and off 
         // on the default Ctrl+` key-combination.
-        stage.addListener(new LibGdxCliVisibilityToggler(cli));
+        stage.addListener(new LibGdxVisibilityToggler(cli));
 
         Gdx.input.setInputProcessor(stage);
     }
@@ -49,8 +49,14 @@ This creates a LibGdx-specific CLI builder, tells it to process the class Annota
 LibGdxCli is an Actor that displays the CLI and handles input.
 
 ```
-stage.addListener(new LibGdxCliVisibilityToggler(cli));
+stage.addListener(new LibGdxVisibilityToggler(cli));
 ```
-This registers an InputListener with the Stage that will toggle the CLI'ss visibility on and off on the default key-combination of Ctrl+`. 
+This registers an InputListener with the Stage that will toggle the CLI's visibility on and off on the default key-combination of Ctrl+`. 
 
-If a different combination is desired, LibGdxCliVisibilityToggler should be subclassed.
+If a different combination is desired, LibGdxVisibilityToggler should be subclassed.
+
+
+## Screenshot
+And here is how it looks like in a stand-alone window:
+
+[[images/libGdxSample.PNG]]
