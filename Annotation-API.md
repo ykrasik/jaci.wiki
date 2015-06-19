@@ -1,7 +1,7 @@
 # Guidelines
-* Methods annotated with @Command are commands.
+* Methods annotated with @Command are commands. They may receive any amount of parameters of the types {String, int, double, boolean} and their boxed versions. They may return a value, but it will be ignored.
 * Command parameters may optionally be annotated with any of [@BoolParam, @IntParam, @DoubleParam, @StringParam] to customize the parameter behavior, like making it optional. If a parameter isn't annotated, it will be considered mandatory and use a default configuration.
-* Methods annotated with @ToggleCommand are considered toggle commands, which are a special type of command that take a single optional boolean parameter and toggle the state of some boolean component on and off.
+* Methods annotated with @ToggleCommand must return a [ToggleCommandStateAccessor](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/ToggleCommandStateAccessor.java) and will create a toggle command - a special type of command that take a single optional boolean parameter and toggle the state of some boolean component on and off. This is a common use-case, which is why it has it's own annotation.
 * Classes are analogous to directories, grouping commands together. This structure is very similar to a unit test - a "command class" for each unit that you would like to be able to call from your application.
 * Paths - Any class (directory) annotated with @CommandPath can set a '/' delimited path under which it will be located in the hierarchy. Any commands defined within this class will inherit it's path. Commands may extend (but not overwrite) this path - any command annotated with @CommandPath can also specify a '/' delimited path and the command will be added to the path specified by the class's path appended with the command's path.
 
@@ -32,7 +32,7 @@ public void command() {
 **Description**: Replaces @Command. Annotated methods are considered toggle commands, which are a special type of command that takes a single optional boolean parameter and toggles the state of some boolean component on or off.  
 Annotated methods must comply with the following constraints:
 * Take no arguments.
-* Return a ToggleCommandStateAccessor.
+* Return a [ToggleCommandStateAccessor](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/ToggleCommandStateAccessor.java).
 
 If a value for the command's parameter is passed, the state of the component will be set to it. If a value isn't passed, the state of the component will be set to the inverse of it's current state.
 
@@ -121,14 +121,14 @@ public void command(@BoolParam("bool") boolean bool) {
 Optional parameter with constant default value:
 ```
 @Command
-public void command(@BoolParam("bool", optional = true, defaultValue = true) boolean bool) {
+public void command(@BoolParam(optional = true, defaultValue = true) boolean bool) {
     ...
 }
 ```
 Optional parameter with default value supplier:
 ```
 @Command
-public void command(@BoolParam("bool", optional = true, defaultValueSupplier = "supplier") boolean bool) {
+public void command(@BoolParam(optional = true, defaultValueSupplier = "supplier") boolean bool) {
     ...
 }
 
@@ -137,6 +137,95 @@ private boolean supplier() {
 }
 ```
 
+## [@IntParam](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/IntParam.java)
+**Annotation Target**: Integer parameters (Both primitive and boxed).
+
+**Description**: Parameters should be annotated if control over the parameter's name, description, or whether the parameter is mandatory or optional is desired.
+
+**Optional**: Yes, if a parameter is not annotated it will be considered a mandatory parameter and have a default name.
+
+**Properties**:  
+* `value` Parameter name. If absent or empty, a default name will be used.
+* `description` Parameter description. Should a brief description to help you understand what the parameter does.  
+If empty or absent, a default non-informative description will be used.
+* `optional` If `true`, the parameter is considered optional and it's default value will be calculated as follows:
+  1. If `defaultValueSupplier` is not empty, the parameter's default value will be the value returned by a method in the same class specified by `defaultValueSupplier`.
+  2. If `defaultValueSupplier` is empty, the parameter's default value will be the value returned by the `defaultValue` property.
+* `defaultValueSupplier` If the parameter is `optional`, this is the name of a (possibly private) method in the same class as the command defining this parameter that takes no arguments and returns an int value (either primitive or boxed) that will be invoked to supply the parameter with a default value if it is not explicitly passed.
+* `defaultValue` If the parameter is `optional` and `defaultValueSupplier` is empty, this is the default value that the parameter will use if it is not explicitly passed. 
+
+**Typical Usage**:  
+We will use the primitive type for convenience, but the boxed type can be used as well.  
+Mandatory parameter:
+```
+@Command
+public void command(@IntParam("int") int i) {
+    ...
+}
+```
+Optional parameter with constant default value:
+```
+@Command
+public void command(@IntParam(optional = true, defaultValue = 10) int i) {
+    ...
+}
+```
+Optional parameter with default value supplier:
+```
+@Command
+public void command(@IntParam(optional = true, defaultValueSupplier = "supplier") int i) {
+    ...
+}
+
+private int supplier() {
+    return calcValue();
+}
+```
+
+## [@DoubleParam](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/DoubleParam.java)
+**Annotation Target**: Double parameters (Both primitive and boxed).
+
+**Description**: Parameters should be annotated if control over the parameter's name, description, or whether the parameter is mandatory or optional is desired.
+
+**Optional**: Yes, if a parameter is not annotated it will be considered a mandatory parameter and have a default name.
+
+**Properties**:  
+* `value` Parameter name. If absent or empty, a default name will be used.
+* `description` Parameter description. Should a brief description to help you understand what the parameter does.  
+If empty or absent, a default non-informative description will be used.
+* `optional` If `true`, the parameter is considered optional and it's default value will be calculated as follows:
+  1. If `defaultValueSupplier` is not empty, the parameter's default value will be the value returned by a method in the same class specified by `defaultValueSupplier`.
+  2. If `defaultValueSupplier` is empty, the parameter's default value will be the value returned by the `defaultValue` property.
+* `defaultValueSupplier` If the parameter is `optional`, this is the name of a (possibly private) method in the same class as the command defining this parameter that takes no arguments and returns a double value (either primitive or boxed) that will be invoked to supply the parameter with a default value if it is not explicitly passed.
+* `defaultValue` If the parameter is `optional` and `defaultValueSupplier` is empty, this is the default value that the parameter will use if it is not explicitly passed. 
+
+**Typical Usage**:  
+We will use the primitive type for convenience, but the boxed type can be used as well.  
+Mandatory parameter:
+```
+@Command
+public void command(@DoubleParam("double") double d) {
+    ...
+}
+```
+Optional parameter with constant default value:
+```
+@Command
+public void command(@DoubleParam(optional = true, defaultValue = 1.0) double d) {
+    ...
+}
+```
+Optional parameter with default value supplier:
+```
+@Command
+public void command(@DoubleParam(optional = true, defaultValueSupplier = "supplier") double d) {
+    ...
+}
+
+private double supplier() {
+    return calcValue();
+}
+```
 
 # Readiness Separator - Anything below isn't ready to be read.
 ```
