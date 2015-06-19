@@ -3,6 +3,7 @@
 * Command parameters may optionally be annotated with any of {@BoolParam, @IntParam, @DoubleParam, @StringParam} to customize the parameter behavior, like making it optional. If a parameter isn't annotated, it will be considered mandatory and use a default configuration.
 * Methods annotated with @ToggleCommand must return a [ToggleCommandStateAccessor](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/ToggleCommandStateAccessor.java) and will create a toggle command - a special type of command that take a single optional boolean parameter and toggle the state of some boolean component on and off. This is a common use-case, which is why it has it's own annotation.
 * Classes are analogous to directories, grouping commands together. This structure is very similar to a unit test - a "command class" for each unit that you would like to be able to call from your application.
+* Output can be written to a [CommandOutput](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/CommandOutput.java). Each class with commands should have a private, non-final uninitialized field of that type that will be injected by the library when the class is processed.
 * Paths - Any class (directory) annotated with @CommandPath can set a '/' delimited path under which it will be located in the hierarchy. Any commands defined within this class will inherit it's path. Commands may extend (but not overwrite) this path - any command annotated with @CommandPath can also specify a '/' delimited path and the command will be added to the path specified by the class's path appended with the command's path.
 
 # Annotation API
@@ -60,6 +61,25 @@ public ToggleCommandStateAccessor toggle() {
             return GlobalState.SOME_VALUE;
         }
     };
+}
+```
+
+## [@CommandOutput](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/CommandOutput.java)
+**Target**: Each class with commands should have a private, non-final uninitialized field of this type. When the class is processed by the library, this field will be injected.
+
+**Description**: Can display messages and error messages. Commands are expected to reference their class's field when they want to output anything.
+
+**Optional**: Yes, if a class doesn't have this field, it's commands won't be able to output anything.
+
+**Typical Usage**:  
+```
+public class HelloWorld {
+    private CommandOutput output;
+
+    @Command
+    public void helloWorld() {
+        output.message("Hello, World!");
+    }
 }
 ```
 
@@ -297,33 +317,3 @@ private double supplier() {
     return 1.0;
 }
 ```
-
-# Readiness Separator - Anything below isn't ready to be read.
-```
-@CommandPath("some/path")
-public class AnnotationExample {
-    private CommandOutput output;
-
-    @Command(description = "Does nothing, really.")
-    public void simpleCommand(boolean bool) {
-        output.message("bool=%s", bool);
-
-    }
-}
-```
-
-Let's explain what's going on here:
-* AnnotationExample defines a directory that has 1 command and is mounted at: '/some/path/'.
-* There is a private, non-initialized CommandOutput parameter. CommandOutput is the way by which commands send output to the host application. When processing a class, Jaci will inject any fields of the type CommandOutput with an implementing instance.
-* The single command that is defined in the class, 'simpleCommand' has a single primitive boolean parameter (primitives and their boxed counterpards are always interchangeable). Since the parameter isn't annotated, it will be considered a mandatory parameter and have a name generated for it (in this case, it will be 'booleanParam0'). Mandatory parameters must explicitly be passed a value by the caller.
-* The command then just sends the parameter's value to the output. The string sent to the output will be formatted with String.format().
-
-
-Here is how this looks on a LibGdx CLI implementation:
-
-[[images/simpleCommand.PNG]]
-
-We can see that at first we try to invoke the command without passing it's mandatory boolean parameter, so the CLI encounters a parse error and the command isn't called.
-The following calls do pass the parameter, and it is printed to the output.
-
-This is, of course, a very simple example. Full annotation spec: TODO.
