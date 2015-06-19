@@ -1,5 +1,21 @@
 ## LibGdx
-Currently, a CLI implementation is supported for LibGdx:
+Currently, a CLI implementation is supported for LibGdx:  
+[[images/helloWorld.PNG]]
+
+Command definition file:  
+```
+public class HelloWorld {
+    // This field will be injected by Jaci when the class is processed.
+    private CommandOutput output;
+
+    @Command(description = "Display 'Hello, World!'")
+    public void helloWorld() {
+        output.message("Hello, World!");
+    }
+}
+```
+
+LibGdx integration:  
 ```
 public class LibGdxCliExample extends ApplicationAdapter {
     private Stage stage;
@@ -36,7 +52,6 @@ public class LibGdxCliExample extends ApplicationAdapter {
     }
 }
 ```
-
 
 The interesting code is:
 ```
