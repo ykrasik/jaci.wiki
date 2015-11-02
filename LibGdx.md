@@ -27,7 +27,7 @@ public class LibGdxCliExample extends ApplicationAdapter {
     @Override
     public void create() {
         final LibGdxCli cli = new LibGdxCli.Builder()
-            .processClasses(AnnotationExample.class)    // This is the place to process more classes.
+            .process(new AnnotationExample())    // This is the place to process more classes.
             .build();
 
         stage = new Stage();
@@ -56,10 +56,10 @@ public class LibGdxCliExample extends ApplicationAdapter {
 The interesting code is:
 ```
 final LibGdxCli cli = new LibGdxCli.Builder()
-    .processClasses(AnnotationExample.class)
+    .process(new AnnotationExample())
     .build();
 ```
-This creates a LibGdx-specific CLI builder, tells it to process the class AnnotationExample for annotations and builds a LibGdxCli.
+This creates a LibGdx-specific CLI builder, tells it to process the object AnnotationExample for annotations and builds a LibGdxCli.
 
 LibGdxCli is an Actor that displays the CLI and handles input.
 
