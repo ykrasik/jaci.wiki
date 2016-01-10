@@ -26,7 +26,7 @@ public class LibGdxCliExample extends ApplicationAdapter {
 
     @Override
     public void create() {
-        final LibGdxCli cli = new LibGdxCli.Builder()
+        final LibGdxCli cli = new LibGdxCliBuilder()
             .process(new AnnotationExample())    // This is the place to process more classes.
             .build();
 
@@ -55,7 +55,7 @@ public class LibGdxCliExample extends ApplicationAdapter {
 
 The interesting code is:
 ```
-final LibGdxCli cli = new LibGdxCli.Builder()
+final LibGdxCli cli = new LibGdxCliBuilder()
     .process(new AnnotationExample())
     .build();
 ```
@@ -70,8 +70,40 @@ This registers an InputListener with the Stage that will toggle the CLI's visibi
 
 If a different combination is desired, LibGdxVisibilityToggler should be subclassed.
 
+# Choosing a libGdx distribution
+Unfortunately, at present (libGdx 1.8), the libGdx reflection API does not support parameter annotations.  
+This only potentially affects GWT, and since parameter annotations are a big part of Jaci, it was decided to create 
+2 jaci-libgdx distributions:
+
+#### jaci-libgdx-cli-java
+Uses the Java reflection API. Supports full reflection capabilities (including parameter annotations), but does not compile with GWT. 
+Use this if you want full support for Jaci's capabilities and aren't using GWT backend.
+```
+<dependency>
+    <groupId>com.github.ykrasik</groupId>
+    <artifactId>jaci-libgdx-cli-java</artifactId>
+    <version>0.3.0</version>
+</dependency>
+```
+
+#### jaci-libgdx-cli-gwt
+Uses the libGdx reflection API. Does not support parameter annotations (they will be ignored), but compiles with GWT. 
+Use this if you use GWT as a backend.
+```
+<dependency>
+    <groupId>com.github.ykrasik</groupId>
+    <artifactId>jaci-libgdx-cli-gwt</artifactId>
+    <version>0.3.0</version>
+</dependency>
+```
+
+In your .gwt.xml file, add the following:
+```
+<inherits name='com.github.ykrasik.jaci' />
+```
+
 # Customizing
-You can use a different skin then the default skin used by `LibGdxCli.Builder` by calling `LibGdxCli.Builder.setSkin(Skin)`.  
+You can use a different skin then the default skin used by `LibGdxCli.Builder` by calling `LibGdxCliBuilder.setSkin(Skin)`.  
 The custom skin must provide the following:
 
 * A `LabelStyle` called 'workingDirectory' that will be used to style the 'workingDirectory' label.
