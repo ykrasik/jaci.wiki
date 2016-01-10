@@ -32,7 +32,7 @@ Given the following command:
 public void paramExample(@IntParam("mandatoryInt") int intParam,
                          @StringParam(value = "optionalString", optional = true, defaultValue = "default") String stringParam,
                          @BoolParam(value = "flag", optional = true, defaultValue = false) boolean flag) {
-    output.message("mandatoryInt=%d, optionalString=%s, flag=%s", intParam, stringParam, flag);
+    output.message("mandatoryInt=" + intParam + ", optionalString=" + stringParam + ", flag=" + flag);
 }
 ```
 The above code declares a command called 'paramExample' that receives 3 parameters - int, string and boolean:  
