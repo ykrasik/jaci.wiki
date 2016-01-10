@@ -64,7 +64,7 @@ public ToggleCommandStateAccessor toggle() {
 }
 ```
 
-## [@CommandOutput](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/CommandOutput.java)
+## [CommandOutput](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/CommandOutput.java)
 **Target**: Each class with commands should have a private, non-final uninitialized field of this type. When the class is processed by the library, this field will be injected.
 
 **Description**: Can display messages and error messages. Commands are expected to reference their class's field when they want to output anything.
