@@ -4,3 +4,4 @@
 * Nullable parameters and ability to pass null values.
 * Capture libGdx log output in CLI.
 * More modern CLI implementation - less text based, more UI.
+* Consider Adding a "property" accessor command, that will get & set some value.
