@@ -1,0 +1,6 @@
+# Planned features
+## 0.4.0
+* Enum parameters.
+* Nullable parameters and ability to pass null values.
+* Capture libGdx log output in CLI.
+* More modern CLI implementation - less text based, more UI.
