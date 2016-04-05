@@ -2,6 +2,7 @@
 ## 0.4.0
 * Enum parameters.
 * Nullable parameters and ability to pass null values.
+* Make CLI case sensitive and have assist info auto-correct case mismatches.
 * Capture libGdx log output in CLI.
 * More modern CLI implementation - less text based, more UI.
 * Consider Adding a "property" accessor command, that will get & set some value.
