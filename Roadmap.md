@@ -8,6 +8,7 @@
 
 ## 0.5.0
 * Move to Kotlin, screw GWT.
+* Use a single @Param annotation, deprecate the previous ones.
 * Make CliOutput be a PrintWriter - Impossible with GWT, so drop GWT support.
 * Make CLI case sensitive and have assist info auto-correct case mismatches.
 * More modern CLI implementation - less text based, more UI.
