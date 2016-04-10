@@ -3,7 +3,7 @@
 * Enum parameters - implemented.
 * Support nested command classes - implemented.
 * Capture libGdx log output in CLI - implemented.
-* Nullable parameters and ability to pass null values.
+* Nullable parameters and ability to pass null values - implemented.
 * Solve the issue with the toggle key being typed on cli toggle.
 
 ## 0.5.0
