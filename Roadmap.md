@@ -4,7 +4,7 @@
 * Support nested command classes - implemented.
 * Capture libGdx log output in CLI - implemented.
 * Nullable parameters and ability to pass null values - implemented.
-* Solve the issue with the toggle key being typed on cli toggle.
+* Solve the issue with the toggle key being typed on cli toggle - implemented.
 
 ## 0.5.0
 * Move to Kotlin, screw GWT.
