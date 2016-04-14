@@ -1,10 +1,10 @@
 # Planned features
 ## 0.4.0
-* Enum parameters - implemented.
-* Support nested command classes - implemented.
-* Capture libGdx log output in CLI - implemented.
-* Nullable parameters and ability to pass null values - implemented.
-* Solve the issue with the toggle key being typed on cli toggle - implemented.
+* [X] Enum parameters - implemented.
+* [X] Support nested command classes - implemented.
+* [X] Capture libGdx log output in CLI - implemented.
+* [X] Nullable parameters and ability to pass null values - implemented.
+* [X] Solve the issue with the toggle key being typed on cli toggle - implemented.
 
 ## 0.5.0
 * Move to Kotlin, screw GWT.
