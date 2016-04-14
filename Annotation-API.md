@@ -1,10 +1,12 @@
 # General Info
-* Methods annotated with @Command are commands. They may receive any amount of parameters of the types {String, int, double, boolean} and their boxed versions. They may return a value, but it will be ignored.
-* Command parameters may optionally be annotated with any of {@BoolParam, @IntParam, @DoubleParam, @StringParam} to customize the parameter behavior, like making it optional. If a parameter isn't annotated, it will be considered mandatory and use a default configuration.
+* Methods annotated with @Command are commands. They may receive any amount of parameters of the types {String, Enum, int, double, boolean} and their boxed versions. Commands may return a value, but it will be ignored.
+* Command parameters may optionally be annotated with any of {@BoolParam, @IntParam, @DoubleParam, @StringParam, @EnumPara} to customize the parameter behavior, like making it optional. If a parameter isn't annotated, it will be considered mandatory and use a default configuration.
+* By default, non-primitive parameters are `nullable`, meaning they accept the value `null`. If this is not desirable, annotate the parameter and set `nullable = false` in the annotation.
 * Methods annotated with @ToggleCommand must return a [ToggleCommandStateAccessor](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/ToggleCommandStateAccessor.java) and will create a toggle command - a special type of command that take a single optional boolean parameter and toggle the state of some boolean component on and off. This is a common use-case, which is why it has it's own annotation.
 * Classes are analogous to directories, grouping commands together. This structure is very similar to a unit test - a "command class" for each unit that you would like to be able to call from your application.
-* Output can be written to a [CommandOutput](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/CommandOutput.java). Each class with commands should have a private, non-final uninitialized field of that type that will be injected by the library when the class is processed.
 * Paths - Any class (directory) annotated with @CommandPath can set a '/' delimited path under which it will be located in the hierarchy. Any commands defined within this class will inherit it's path. Commands may extend (but not overwrite) this path - any command annotated with @CommandPath can also specify a '/' delimited path and the command will be added to the path specified by the class's path appended with the command's path.
+* Nested classes can also be annotated with @CommandPath and any commands under the inner classes will be appended to the outer class's @CommandPath.
+* Output can be written to a [CommandOutput](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/CommandOutput.java). Each class with commands should have a private, non-final uninitialized field of that type that will be injected by the library when the class is processed.
 
 # Annotation API
 ## [@Command](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/Command.java)
@@ -103,17 +105,30 @@ public class SomeClass {
     ...
 }
 ```
+For a nested class:
+```
+@CommandPath("outer")
+public class OuterClass {
+    @CommandPath("inner")
+    public class InnerClass {
+        // Any commands here will be under 'outer/inner/'
+    }
+}
+```
 For a command:
 ```
-@CommandPath("this/will/be/appended/to/the/class's/path")
-@Command
-public void command() {
-    ...
+@CommandPath("base")
+public class SomeClass {
+    @CommandPath("appended/to/base")
+    @Command
+    public void command() {
+        // This command will be under 'base/appended/to/base'
+    }
 }
 ```
 
 ## [@StringParam](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/StringParam.java)
-**Annotation Target**: Boolean parameters (Both primitive and boxed).
+**Annotation Target**: String parameters.
 
 **Description**: Parameters should be annotated if control over the parameter's name, description, the parameter's acceptable values or whether the parameter is mandatory or optional is desired.
 
@@ -123,6 +138,7 @@ public void command() {
 * `value` Parameter name. If absent or empty, a default name will be used.
 * `description` Parameter description. Should a brief description to help you understand what the parameter does.  
 If empty or absent, a default non-informative description will be used.
+* `nullable` Whether the parameter accepts the value `null`. Defaults to true.
 * `acceptsSupplier` The name of a (possibly private) method in the same class as the command defining this parameter that takes no arguments and returns an array of String - String[]. If the name is not empty, it will override the values returned by `accepts`. This sets the parameter's accepted value supplier - this method will be invoked when parsing the parameter's argument and only arguments that are present in the returned String[] will be accepted. If the returned String[] is empty, all arguments will be accepted. 
 * `accepts` The parameter's accepted values. When parsing the parameter's argument, only arguments that are present in this array will be accepted. If this is empty, all arguments will be accepted. Only has effect if `acceptsSupplier` is empty.
 * `optional` If `true`, the parameter is considered optional and it's default value will be calculated as follows:
@@ -131,7 +147,7 @@ If empty or absent, a default non-informative description will be used.
 * `defaultValueSupplier` If the parameter is `optional`, this is the name of a (possibly private) method in the same class as the command defining this parameter that takes no arguments and returns a String value that will be invoked to supply the parameter with a default value if it is not explicitly passed.
 * `defaultValue` If the parameter is `optional` and `defaultValueSupplier` is empty, this is the default value that the parameter will use if it is not explicitly passed. 
 
-The parameter's acceptable values and whether it's mandatory or optional are unrelated properties that can be combined.
+The parameter's nullability, acceptable values and whether it's mandatory or optional are unrelated properties that can be combined.
 
 **Typical Usage**:  
 Mandatory parameter that accepts all values:
@@ -180,6 +196,59 @@ private String supplier() {
 }
 ```
 
+## [@EnumParam](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/EnumParam.java)
+**Annotation Target**: Enum parameters.
+
+**Description**: Parameters should be annotated if control over the parameter's name, description, the parameter's acceptable values or whether the parameter is mandatory or optional is desired.
+
+**Optional**: Yes, if a parameter is not annotated it will be considered a mandatory parameter, have a default name and accept all String values.
+
+**Properties**:  
+* `value` Parameter name. If absent or empty, a default name will be used.
+* `description` Parameter description. Should a brief description to help you understand what the parameter does.  
+If empty or absent, a default non-informative description will be used.
+* `nullable` Whether the parameter accepts the value `null`. Defaults to true.
+* `optional` If `true`, the parameter is considered optional and it's default value will be calculated as follows:
+  1. If `defaultValueSupplier` is not empty, the parameter's default value will be the value returned by a method in the same class specified by `defaultValueSupplier`.
+  2. If `defaultValueSupplier` is empty, the parameter's default value will be the value returned by the `defaultValue` property.
+* `defaultValueSupplier` If the parameter is `optional`, this is the name of a (possibly private) method in the same class as the command defining this parameter that takes no arguments and returns a String value that will be invoked to supply the parameter with a default value if it is not explicitly passed.
+* `defaultValue` If the parameter is `optional` and `defaultValueSupplier` is empty, this is the default value that the parameter will use if it is not explicitly passed. 
+
+The parameter's nullability and whether it's mandatory or optional are unrelated properties that can be combined.
+
+**Typical Usage**:  
+```
+public enum SomeEnum {
+    ONE, TWO;
+}
+```
+Mandatory parameter:
+```
+@Command
+public void command(@EnumParam("enum") SomeEnum enumParam) {
+    ...
+}
+```
+Optional parameter with constant default value:
+```
+@Command
+public void command(@EnumParam(optional = true, defaultValue = "ONE") SomeEnum enumParam) {
+    ...
+}
+```
+Optional parameter with default value supplier:
+```
+@Command
+public void command(@EnumParam(optional = true, defaultValueSupplier = "supplier") SomeEnum enumParam) {
+    ...
+}
+
+private SomeEnum supplier() {
+    // Ideally, this should return a value calculated out of the program's state.
+    return SomeEnum.TWO;
+}
+```
+
 ## [@BoolParam](https://github.com/ykrasik/jaci/blob/master/jaci-core/src/main/java/com/github/ykrasik/jaci/api/BoolParam.java)
 **Annotation Target**: Boolean parameters (Both primitive and boxed).
 
@@ -191,11 +260,14 @@ private String supplier() {
 * `value` Parameter name. If absent or empty, a default name will be used.
 * `description` Parameter description. Should a brief description to help you understand what the parameter does.  
 If empty or absent, a default non-informative description will be used.
+* `nullable` Whether the parameter accepts the value `null`. Defaults to true.
 * `optional` If `true`, the parameter is considered optional and it's default value will be calculated as follows:
   1. If `defaultValueSupplier` is not empty, the parameter's default value will be the value returned by a method in the same class specified by `defaultValueSupplier`.
   2. If `defaultValueSupplier` is empty, the parameter's default value will be the value returned by the `defaultValue` property.
 * `defaultValueSupplier` If the parameter is `optional`, this is the name of a (possibly private) method in the same class as the command defining this parameter that takes no arguments and returns a boolean value (either primitive or boxed) that will be invoked to supply the parameter with a default value if it is not explicitly passed.
 * `defaultValue` If the parameter is `optional` and `defaultValueSupplier` is empty, this is the default value that the parameter will use if it is not explicitly passed. 
+
+The parameter's nullability and whether it's mandatory or optional are unrelated properties that can be combined.
 
 **Typical Usage**:  
 We will use the primitive type for convenience, but the boxed type can be used as well.  
@@ -237,11 +309,14 @@ private boolean supplier() {
 * `value` Parameter name. If absent or empty, a default name will be used.
 * `description` Parameter description. Should a brief description to help you understand what the parameter does.  
 If empty or absent, a default non-informative description will be used.
+* `nullable` Whether the parameter accepts the value `null`. Defaults to true.
 * `optional` If `true`, the parameter is considered optional and it's default value will be calculated as follows:
   1. If `defaultValueSupplier` is not empty, the parameter's default value will be the value returned by a method in the same class specified by `defaultValueSupplier`.
   2. If `defaultValueSupplier` is empty, the parameter's default value will be the value returned by the `defaultValue` property.
 * `defaultValueSupplier` If the parameter is `optional`, this is the name of a (possibly private) method in the same class as the command defining this parameter that takes no arguments and returns an int value (either primitive or boxed) that will be invoked to supply the parameter with a default value if it is not explicitly passed.
 * `defaultValue` If the parameter is `optional` and `defaultValueSupplier` is empty, this is the default value that the parameter will use if it is not explicitly passed. 
+
+The parameter's nullability and whether it's mandatory or optional are unrelated properties that can be combined.
 
 **Typical Usage**:  
 We will use the primitive type for convenience, but the boxed type can be used as well.  
@@ -283,11 +358,14 @@ private int supplier() {
 * `value` Parameter name. If absent or empty, a default name will be used.
 * `description` Parameter description. Should a brief description to help you understand what the parameter does.  
 If empty or absent, a default non-informative description will be used.
+* `nullable` Whether the parameter accepts the value `null`. Defaults to true.
 * `optional` If `true`, the parameter is considered optional and it's default value will be calculated as follows:
   1. If `defaultValueSupplier` is not empty, the parameter's default value will be the value returned by a method in the same class specified by `defaultValueSupplier`.
   2. If `defaultValueSupplier` is empty, the parameter's default value will be the value returned by the `defaultValue` property.
 * `defaultValueSupplier` If the parameter is `optional`, this is the name of a (possibly private) method in the same class as the command defining this parameter that takes no arguments and returns a double value (either primitive or boxed) that will be invoked to supply the parameter with a default value if it is not explicitly passed.
 * `defaultValue` If the parameter is `optional` and `defaultValueSupplier` is empty, this is the default value that the parameter will use if it is not explicitly passed. 
+
+The parameter's nullability and whether it's mandatory or optional are unrelated properties that can be combined.
 
 **Typical Usage**:  
 We will use the primitive type for convenience, but the boxed type can be used as well.  
