@@ -28,6 +28,7 @@ public class LibGdxCliExample extends ApplicationAdapter {
     public void create() {
         final LibGdxCli cli = new LibGdxCliBuilder()
             .process(new AnnotationExample())    // This is the place to process more classes.
+            .setDecorateApplicationLog(true)  // Any log output sent to Gdx.app.log() and friends will also be logged in the CLI.
             .build();
 
         stage = new Stage();
@@ -64,12 +65,14 @@ The interesting code is:
 ```
 final LibGdxCli cli = new LibGdxCliBuilder()
     .process(new AnnotationExample())
+    .setDecorateApplicationLog(true)
     .build();
 ```
 This creates a LibGdx-specific CLI builder, tells it to process the object AnnotationExample for annotations and builds a LibGdxCli.
 
 LibGdxCli is an Actor that displays the CLI and handles input.
 
+The command `.setDecorateApplicationLog(true)` installs a decorator around the default Gdx.app that decorates calls to Gdx.app.log() and friends and also shows these calls in the CLI.
 ```
 multiplexer.addProcessor(new KeyCombinationProcessor(Keys.GRAVE) {
     @Override
