@@ -33,11 +33,18 @@ public class LibGdxCliExample extends ApplicationAdapter {
         stage = new Stage();
         stage.addActor(cli);
 
-        // Add an InputListener that will toggle the CLI's visibility on and off 
-        // on the default Ctrl+` key-combination.
-        stage.addListener(new LibGdxVisibilityToggler(cli));
+        final InputMultiplexer multiplexer = new InputMultiplexer();
 
-        Gdx.input.setInputProcessor(stage);
+        // Add an InputListener that will toggle the CLI's visibility on and off on the ` key.
+        multiplexer.addProcessor(new KeyCombinationProcessor(Keys.GRAVE) {
+            @Override
+            protected void fire() {
+                cli.toggleVisibility();
+            }
+        });
+        multiplexer.addProcessor(stage);
+
+        Gdx.input.setInputProcessor(multiplexer);
     }
 
     @Override
@@ -64,11 +71,14 @@ This creates a LibGdx-specific CLI builder, tells it to process the object Annot
 LibGdxCli is an Actor that displays the CLI and handles input.
 
 ```
-stage.addListener(new LibGdxVisibilityToggler(cli));
+multiplexer.addProcessor(new KeyCombinationProcessor(Keys.GRAVE) {
+    @Override
+    void fire() {
+        cli.toggleVisibility();
+    }
+});
 ```
-This registers an InputListener with the Stage that will toggle the CLI's visibility on and off on the default key-combination of Ctrl+`. 
-
-If a different combination is desired, LibGdxVisibilityToggler should be subclassed.
+This adds an InputListener that will act before the Stage does and will toggle the CLI's visibility on and off when the ` key is pressed. A more advanced key-combination is also supported by the class, but we used this for simplicity. 
 
 # Choosing a libGdx distribution
 Unfortunately, at present (libGdx 1.8), the libGdx reflection API does not support parameter annotations. 
